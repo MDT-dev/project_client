@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+model Funcionario {
+  id          Int          @id @default(autoincrement())
+  nome        String
+  email       String       @unique
+  senha       String
+  role        String       @default("USER")
+  presencas   Presenca[]
+  resetTokens ResetToken[]
+}
+
+model Presenca {
+  id            Int       @id @default(autoincrement())
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id])
+  funcionarioId Int
+  tipo          String
+  dataHora      DateTime  @default(now())
+  ip            String
+  justificativa String?
+}
+model ResetToken {
+  id            Int       @id @default(autoincrement())
+  tokenHash     String
+  expireAt      DateTime
+  funcionario   Funcionario @relation(fields: [funcionarioId], references: [id])
+  funcionarioId Int
+}
